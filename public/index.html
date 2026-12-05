@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A coach's offline series desk for proof-backed Fearless Draft decisions."><title>Draft Receipt · Series War Room</title><link href="/style.css" rel="stylesheet"><script type="module" src="/app.mjs"></script></head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="shell topbar"><div class="brand"><span class="mark" aria-hidden="true">DR</span><div><strong>Draft Receipt</strong><small>SERIES WAR ROOM</small></div></div><span class="pill neutral">OFFLINE · SYNTHETIC DATA</span></header>
+<main class="shell" id="main">
+<section class="hero" aria-labelledby="title">
+ <div><p class="eyebrow">COACH DESK / SERIES A</p><h1 id="title">Win the next draft.<br><em>Know what changed.</em></h1><p>Build two Game 3 lineups. See the exact pick that made a champion unavailable, then defend your choice with an exportable receipt.</p></div>
+ <div class="series"><span class="eyebrow">BO3 · TRACKED SERIES</span><div class="match"><span>Harbor</span><strong>1<span> : </span>1</strong><span>Forge</span></div><div class="steps"><button id="game1" type="button">G1 · done</button><button id="game2" type="button">G2 · done</button><span>G3 · draft</span></div></div>
+</section>
+<div class="summary" id="summary"></div>
+<section class="workspace" aria-label="Draft workspace">
+ <section aria-labelledby="compare-title"><div class="section-head"><div><p class="eyebrow">01 / GAME THREE</p><h2 id="compare-title">Compare lineups</h2></div><button type="button" class="link-button" id="reset">Reset scenario</button></div>
+ <div class="plans" id="plans"></div>
+ <div class="comparison panel"><div><p class="eyebrow">02 / COACH CRITERIA</p><h2>Score the trade-off</h2><p class="note">Set your own priorities. Scores are fictional coach inputs, not stats or win probabilities.</p></div><div class="weights" id="weights"></div><div class="verdict" id="verdict" aria-live="polite"></div><button id="export" class="export" type="button">Download draft receipt <span aria-hidden="true">↘</span></button><p class="export-status" id="export-status" aria-live="polite"></p></div>
+ </section>
+ <aside class="panel ledger" aria-labelledby="evidence-title"><p class="eyebrow">EVIDENCE / PICK HISTORY</p><h2 id="evidence-title">Why unavailable?</h2><p class="note">Across both teams. Prior bans do not carry into Game 3.</p><label for="search">Find a fictional champion</label><input id="search" type="search" placeholder="e.g. Tidewire"><div class="filters" id="filters" aria-label="Filter evidence"></div><div id="evidence" class="evidence"></div></aside>
+</section>
+<footer><span>Draft Receipt · Concept prototype</span><span>Original fixtures. No game assets, external requests or live-match integration.</span></footer>
+</main>
+</body></html>

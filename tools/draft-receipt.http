@@ -1,0 +1,29 @@
+@base = http://127.0.0.1:4175
+
+### Open the coach desk and verify fixture truthfulness
+GET {{base}}/
+
+> {%
+client.test("Coach Desk and synthetic-data label are visible", function() {
+  client.assert(response.status === 200, "Expected the app to render");
+  client.assert(response.body.includes("Series War Room") && response.body.includes("SYNTHETIC DATA"), "Missing app or dataset label");
+});
+%}
+
+### Verify the reproducible default receipt, using JetBrains HTTP Client
+GET {{base}}/api/reference-receipt
+Accept: application/json
+
+> {%
+client.test("Default receipt has provenance and independently recomputes", function() {
+  client.assert(response.status === 200, "Reference endpoint unavailable");
+  const r = response.body;
+  client.assert(r.format === "draft-receipt/v1", "Unexpected receipt format");
+  client.assert(r.excluded.length === 20, "Expected twenty prior picks");
+  const iris = r.excluded.find(p => p.name === "Iris Bolt");
+  client.assert(iris.origins[0].game === 2 && iris.origins[0].team === "Forge", "Wrong original pick evidence");
+  const scores = r.coachInputs.map(p => p.reduce((total, c) =>
+    total + c.scores.reduce((sum, n, i) => sum + n * r.weights[i], 0), 0));
+  client.assert(scores.every((n, i) => n === r.comparison.results[i].score), "Receipt arithmetic differs");
+});
+%}
