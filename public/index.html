@@ -17,6 +17,13 @@
  </section>
  <aside class="panel ledger" aria-labelledby="evidence-title"><p class="eyebrow">EVIDENCE / PICK HISTORY</p><h2 id="evidence-title">Why unavailable?</h2><p class="note">Across both teams. Prior bans do not carry into Game 3.</p><label for="search">Find a fictional champion</label><input id="search" type="search" placeholder="e.g. Tidewire"><div class="filters" id="filters" aria-label="Filter evidence"></div><div id="evidence" class="evidence"></div></aside>
 </section>
+<section class="comparison panel">
+ <h2>Import &amp; Verify Receipt</h2>
+ <p class="note">Check internal consistency against the fictional Game 3 fixture. This cannot authenticate the source or prove the file is unchanged. Your draft stays intact.</p>
+ <label for="import-file">Choose a JSON receipt</label>
+ <input id="import-file" type="file" accept=".json,application/json">
+ <div class="verdict" id="verification" role="status"></div>
+</section>
 <footer><span>Draft Receipt · Concept prototype</span><span>Original fixtures. No game assets, external requests or live-match integration.</span></footer>
 </main>
 </body></html>

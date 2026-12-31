@@ -1,3 +1,4 @@
+import {verifyReceipt} from './engine.mjs';
 import {games,currentBans,metrics,roles,roster,samplePlans} from './fixture.mjs';
 import {availability,compare,indexHistory,receipt} from './engine.mjs';
 
@@ -117,3 +118,24 @@ $('export').addEventListener('click',()=>{
   $('export-status').textContent='Receipt exported: picks, source games, weights and scores.';
 });
 reset();
+
+$('import-file').addEventListener('change',async ({target})=>{
+  const file=target.files[0];
+  const output=$('verification');
+  output.textContent=file?'Checking receipt…':'';
+  if(!file) return;
+  try {
+    const text=await file.text();
+    if(target.files[0]!==file) return;
+    const {comparison,mismatches}=verifyReceipt(text);
+    output.replaceChildren(el('strong','',mismatches.length?'Verification failed':'Internally consistent'));
+    for(const mismatch of mismatches) output.append(el('small','',mismatch));
+    if(comparison.recommendation==='blocked') return;
+    comparison.results.forEach(({score,totals},i)=>{
+      output.append(el('span','',`Plan ${'AB'[i]} · ${score} points · ${metrics.map((m,j)=>m+' '+totals[j]).join(' / ')}`));
+    });
+    output.append(el('strong','',`Recomputed recommendation · ${comparison.recommendation}`));
+  } catch(error){
+    if(target.files[0]===file) output.textContent='Cannot verify receipt. '+error.message;
+  }
+});
