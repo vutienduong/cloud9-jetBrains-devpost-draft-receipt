@@ -44,3 +44,35 @@ test('receipt is reproducible with raw scores and history',()=>{
   const A=a.coachInputs[0].reduce((sum,p)=>sum+p.scores.reduce((points,s,i)=>points+s*a.weights[i],0),0);
   assert.equal(A,a.comparison.results[0].score);
 });
+
+import {verifyReceipt} from '../public/engine.mjs';
+const exported=()=>JSON.parse(JSON.stringify(receipt(samplePlans,[5,5,0])));
+const check=data=>verifyReceipt(JSON.stringify(data));
+
+test('export round trips against local fixture',()=>{
+  const data=exported();
+  assert.deepEqual(check(data),{comparison:data.comparison,mismatches:[]});
+});
+test('tampered totals, score and winner cannot change recomputation',()=>{
+  const data=exported();
+  data.comparison.results[1].totals[0]++;
+  data.comparison.results[1].score=999;
+  data.comparison.recommendation='B';
+  const result=check(data);
+  assert.deepEqual(result.comparison,exported().comparison);
+  assert.deepEqual(result.mismatches,['receipt.comparison.results.1.totals.0',
+    'receipt.comparison.results.1.score','receipt.comparison.recommendation']);
+});
+test('illegal imported pick blocks recommendation even with erased history',()=>{
+  const data=exported();
+  data.plans[0][2]='Iris Bolt';
+  data.history=[];
+  const result=check(data);
+  assert.equal(result.comparison.recommendation,'blocked');
+  assert.match(result.mismatches[0],/prior-pick/);
+});
+test('malformed JSON and invalid receipt fields fail verification',()=>{
+  assert.throws(()=>verifyReceipt('{'),/Malformed JSON/);
+  assert.throws(()=>check({...exported(),weights:[0,0,0]}),/weights/);
+  assert.deepEqual(check({...exported(),comparison:null}).mismatches,['receipt.comparison']);
+});

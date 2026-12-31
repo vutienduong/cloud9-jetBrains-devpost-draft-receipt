@@ -61,3 +61,35 @@ export function receipt(plans,weights){
     plans, comparison,
   };
 }
+
+// Walk only the expected receipt structure. JSON object key order is immaterial.
+function differences(expected,actual,path='receipt'){
+  if(expected===actual) return [];
+  if(!expected || typeof expected!=='object' || !actual || typeof actual!=='object' ||
+     Array.isArray(expected)!==Array.isArray(actual)) return [path];
+  const keys=new Set([...Object.keys(expected),...Object.keys(actual)]);
+  return [...keys].flatMap(key=>Object.hasOwn(expected,key)
+    ? differences(expected[key],actual[key],path+'.'+key)
+    : [path+'.'+key]);
+}
+
+export function verifyReceipt(text){
+  let data;
+  try { data=JSON.parse(text); }
+  catch { throw new Error('Malformed JSON. Choose an exported receipt.'); }
+  if(data?.format!=='draft-receipt/v1' || data.dataset!=='synthetic-series-a/v1' || data.game!==3)
+    throw new Error('Expected a v1 receipt for synthetic Series A, Game 3.');
+  const {plans,weights}=data;
+  if(!Array.isArray(plans) || plans.length!==2 || !plans.every(plan=>
+    Array.isArray(plan) && plan.length===roles.length && plan.every(name=>typeof name==='string')))
+    throw new Error('Expected two lineups with one champion name per role.');
+
+  const comparison=compare(plans,weights);
+  if(comparison.recommendation==='blocked'){
+    const mismatches=comparison.results.flatMap(({issues},i)=>issues.map(issue=>
+      `Plan ${'AB'[i]} · ${issue.role} · ${issue.name??''} · ${issue.type}`));
+    return {comparison,mismatches};
+  }
+  // Rebuild every field from local evidence, including the claimed comparison.
+  return {comparison,mismatches:differences(receipt(plans,weights),data)};
+}
